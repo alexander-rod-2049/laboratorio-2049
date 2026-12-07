@@ -22,3 +22,26 @@ __pycache__/
 *.pcapng
 *.zip
 data/
+
+
+# Claude
+.claude/
+CLAUDE.md
+
+# Personal notes (private)
+NOTAS.md
+
+# Emacs
+*~
+\#*\#
+.#*
+
+# Windows/WSL
+*:Zone.Identifier
+
+# thermal-system-sim: generated outputs and extension-less binaries
+thermal-system-sim/**/*.csv
+thermal-system-sim/ejercicios/a1
+thermal-system-sim/experimentos/gpu_vs_cpu/cpu_bench
+thermal-system-sim/experimentos/gpu_vs_cpu/cpu_bench_native
+thermal-system-sim/experimentos/gpu_vs_cpu/gpu_bench
