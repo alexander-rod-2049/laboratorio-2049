@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emacs + C + WSL2 & Linux Terminal Cheat Sheet (v10)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263349;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-c: #4ade80;
+    --accent-wsl: #f472b6;
+    --accent-doc: #fbbf24;
+    --kbd-bg: #020617;
+    --kbd-border: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .subtitle { font-size: 0.88rem; color: var(--muted); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.82rem;
+    background: var(--card);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .legend span strong { color: var(--accent); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  #search {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  #search:focus { border-color: var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(410px, 1fr));
+    gap: 18px;
+  }
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title { font-size: 1.05rem; font-weight: 700; color: #fff; }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+  }
+  .badge.c { background: rgba(74, 222, 128, 0.15); color: var(--accent-c); }
+  .badge.wsl { background: rgba(244, 114, 182, 0.15); color: var(--accent-wsl); }
+  .badge.doc { background: rgba(251, 191, 36, 0.15); color: var(--accent-doc); }
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: var(--card-hover); }
+  .item-info { flex: 1; }
+  .item-title { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .item-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  kbd {
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 0.8rem;
+    background: var(--kbd-bg);
+    color: #e2e8f0;
+    border: 1px solid var(--kbd-border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .config-box {
+    margin-top: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .config-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  pre {
+    background: var(--kbd-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 0.83rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .copy-btn {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card-hover);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .hidden { display: none !important; }
+  @media (max-width: 500px) {
+    .grid { grid-template-columns: 1fr; }
+    .item { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Emacs + C + WSL2 &amp; Linux Terminal Cheat Sheet</h1>
+    <div class="subtitle">Flujo de trabajo en terminal: Emacs a la izquierda, Claude Code a la derecha y gráficas al instante</div>
+  </div>
+  <div class="legend">
+    <span><strong>C-</strong> = Ctrl</span>
+    <span><strong>M-</strong> = Alt (o Esc + tecla)</span>
+    <span><strong>RET</strong> = Enter</span>
+    <span><strong>ver &lt;img&gt;</strong> = Visor rápido</span>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Buscar comando, atajo o acción (ej: deshacer, buffer, cerrar, man, feh, C-x)...">
+  <div class="filters">
+    <button class="filter-btn active" data-cat="all">Todo</button>
+    <button class="filter-btn" data-cat="layout">Layout &amp; Gráficas</button>
+    <button class="filter-btn" data-cat="emacs">Emacs Core</button>
+    <button class="filter-btn" data-cat="c">C &amp; Compilación</button>
+    <button class="filter-btn" data-cat="config">Configuración (.emacs / .bashrc)</button>
+  </div>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- 1. Layout Windows Terminal (WSL2) -->
+  <div class="section" data-cat="layout">
+    <div class="section-header">
+      <span class="section-title">1. Layout Windows Terminal (WSL2)</span>
+      <span class="badge wsl">WSL2</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir panel lateral de Ubuntu (Teclado)</div>
+        <div class="item-desc">Abre menú de perfiles, baja a Ubuntu y pulsa Alt+Enter</div>
+      </div>
+      <kbd>Ctrl+Shift+Espacio → Alt+RET</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir panel lateral de Ubuntu (Mouse)</div>
+        <div class="item-desc">Clic en la flecha v arriba, mantén Alt + clic en Ubuntu</div>
+      </div>
+      <kbd>Alt + Clic en Ubuntu</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Duplicar perfil predeterminado al lado</div>
+        <div class="item-desc">Divide verticalmente (si Ubuntu es el perfil por defecto)</div>
+      </div>
+      <kbd>Alt+Shift+D</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cambiar de panel (Emacs ↔ Claude)</div>
+        <div class="item-desc">Mueve el foco entre el panel izquierdo y el derecho</div>
+      </div>
+      <kbd>Alt + ← / →</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Redimensionar paneles</div>
+        <div class="item-desc">Ajusta el ancho o alto del panel activo</div>
+      </div>
+      <kbd>Alt+Shift + Flechas</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cerrar panel lateral activo</div>
+        <div class="item-desc">Cierra solo la división actual (o escribe exit)</div>
+      </div>
+      <kbd>Ctrl+Shift+W</kbd>
+    </div>
+  </div>
+
+  <!-- 2. Linux Nativo & Visores de Gráficas -->
+  <div class="section" data-cat="layout">
+    <div class="section-header">
+      <span class="section-title">2. Linux Nativo &amp; Visores de Gráficas</span>
+      <span class="badge wsl">Linux / WSLg</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Visor gráfico minimalista Linux (feh)</div>
+        <div class="item-desc">Abre ventana pura sin barras; cierra con tecla q o Esc</div>
+      </div>
+      <kbd>feh b1.png &amp;</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ver gráfica dentro de la terminal (chafa)</div>
+        <div class="item-desc">Renderiza la imagen en alta resolución dentro de consola</div>
+      </div>
+      <kbd>chafa b1.png</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir con visor nativo de Windows</div>
+        <div class="item-desc">Abre el archivo o carpeta actual en Windows</div>
+      </div>
+      <kbd>explorer.exe b1.png</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Visor por defecto en escritorio Linux</div>
+        <div class="item-desc">Abre imagen o directorio en Linux nativo</div>
+      </div>
+      <kbd>xdg-open b1.png</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Dividir terminal Linux (Terminator / Tilix)</div>
+        <div class="item-desc">Divide verticalmente (o Ctrl+Shift+O horizontal)</div>
+      </div>
+      <kbd>Ctrl+Shift+E</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Multiplexor universal en terminal (tmux)</div>
+        <div class="item-desc">C-b % divide vertical; C-b flechas cambia; C-b x cierra</div>
+      </div>
+      <kbd>C-b % / C-b ←→</kbd>
+    </div>
+  </div>
+
+  <!-- 3. Emacs Esencial & Archivos -->
+  <div class="section" data-cat="emacs">
+    <div class="section-header">
+      <span class="section-title">3. Emacs Esencial &amp; Archivos</span>
+      <span class="badge">Emacs</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cancelar comando / Destrabar</div>
+        <div class="item-desc">Úsalo siempre que presiones una tecla por error</div>
+      </div>
+      <kbd>C-g</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Guardar archivo actual</div>
+        <div class="item-desc">Guarda cambios en disco</div>
+      </div>
+      <kbd>C-x C-s</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Salir de Emacs</div>
+        <div class="item-desc">Pregunta si deseas guardar buffers modificados</div>
+      </div>
+      <kbd>C-x C-c</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Explorador de archivos (Dired)</div>
+        <div class="item-desc">Lista el directorio (sin Ctrl en d); Enter abre archivo</div>
+      </div>
+      <kbd>C-x d</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir o crear archivo por nombre</div>
+        <div class="item-desc">Usa Tab para autocompletar rutas</div>
+      </div>
+      <kbd>C-x C-f</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cambiar entre archivos abiertos (Buffers)</div>
+        <div class="item-desc">Si la documentación tapa tu archivo, vuelve con este atajo</div>
+      </div>
+      <kbd>C-x b</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Listar todos los buffers abiertos</div>
+        <div class="item-desc">Abre *Buffer List*; Enter abre el buffer bajo el cursor</div>
+      </div>
+      <kbd>C-x C-b</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cerrar buffers desde *Buffer List*</div>
+        <div class="item-desc">d (o k) marca para borrar (D), x ejecuta cierre, q sale</div>
+      </div>
+      <kbd>d → x / q</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cerrar buffer activo directamente</div>
+        <div class="item-desc">Cierra el archivo o ventana actual (Enter confirma)</div>
+      </div>
+      <kbd>C-x k</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ocultar ventana temporal (Man / Ayuda / Lista)</div>
+        <div class="item-desc">Cierra la vista de manual/lista y devuelve tu archivo detrás</div>
+      </div>
+      <kbd>q</kbd>
+    </div>
+  </div>
+
+  <!-- 4. Edición, Búsqueda & Divisiones -->
+  <div class="section" data-cat="emacs">
+    <div class="section-header">
+      <span class="section-title">4. Edición, Búsqueda &amp; Divisiones</span>
+      <span class="badge">Emacs</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Deshacer / Rehacer (Undo / Redo)</div>
+        <div class="item-desc">C-/ deshace; tras C-g o mover cursor, C-/ rehace</div>
+      </div>
+      <kbd>C-/ o C-_ o C-x u</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Retroceder / Avanzar cursor</div>
+        <div class="item-desc">C-b carácter, M-b palabra, C-a inicio línea, M-v página arriba</div>
+      </div>
+      <kbd>C-b / M-b / C-a / M-v</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Seleccionar texto (Marcar región)</div>
+        <div class="item-desc">Presiona y muévete con las flechas para sombrear</div>
+      </div>
+      <kbd>C-Espacio</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Copiar / Cortar / Pegar</div>
+        <div class="item-desc">M-w copia selección, C-w corta, C-y pega (Yank)</div>
+      </div>
+      <kbd>M-w / C-w / C-y</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Cortar hasta el final de la línea</div>
+        <div class="item-desc">Elimina desde el cursor hasta el salto de línea</div>
+      </div>
+      <kbd>C-k</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Buscar texto hacia adelante</div>
+        <div class="item-desc">Escribe palabra; repite C-s para siguiente coincidencia</div>
+      </div>
+      <kbd>C-s</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Dividir / Cambiar / Cerrar ventana interna</div>
+        <div class="item-desc">C-x 2 horizontal, C-x 3 vertical, C-x o saltar, C-x 1 única</div>
+      </div>
+      <kbd>C-x 2 / 3 / o / 1</kbd>
+    </div>
+  </div>
+
+  <!-- 5. Atajos Específicos para C -->
+  <div class="section" data-cat="c">
+    <div class="section-header">
+      <span class="section-title">5. Atajos Específicos para C</span>
+      <span class="badge c">C Mode</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Auto-indentar línea actual</div>
+        <div class="item-desc">Alinea automáticamente según llaves y bloques C</div>
+      </div>
+      <kbd>Tab</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Auto-indentar todo el archivo</div>
+        <div class="item-desc">Selecciona todo (C-x h) y formatea sangrías</div>
+      </div>
+      <kbd>C-x h → C-M-\</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Comentar / Descomentar región</div>
+        <div class="item-desc">Envuelve o limpia bloques con /* ... */</div>
+      </div>
+      <kbd>M-;</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ir al inicio o fin de la función C</div>
+        <div class="item-desc">Salta rápido entre funciones completas</div>
+      </div>
+      <kbd>C-M-a / C-M-e</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Saltar entre llaves { } pareadas</div>
+        <div class="item-desc">Navega al cierre o apertura de un bloque</div>
+      </div>
+      <kbd>C-M-n / C-M-p</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Autocompletar nombre de variable/función</div>
+        <div class="item-desc">Completa palabras ya escritas en tus buffers</div>
+      </div>
+      <kbd>M-/</kbd>
+    </div>
+  </div>
+
+  <!-- 6. Compilar y Saltar a Errores -->
+  <div class="section" data-cat="c">
+    <div class="section-header">
+      <span class="section-title">6. Compilar y Saltar a Errores</span>
+      <span class="badge c">GCC Build</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Compilar y ejecutar desde Emacs</div>
+        <div class="item-desc">Escribe: make o gcc b2_euler.c -lm -o b2.out &amp;&amp; ./b2.out</div>
+      </div>
+      <kbd>M-x compile</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ir al siguiente error o warning de GCC</div>
+        <div class="item-desc">Abre el archivo y pone el cursor en la línea exacta</div>
+      </div>
+      <kbd>C-x `</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ir a un número de línea específico</div>
+        <div class="item-desc">Escribe el número de línea y presiona Enter</div>
+      </div>
+      <kbd>M-g g</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir terminal interactiva dentro de Emacs</div>
+        <div class="item-desc">Útil para ejecutar ./b2.out o python3 plot.py</div>
+      </div>
+      <kbd>M-x eshell</kbd>
+    </div>
+  </div>
+
+  <!-- 7. Documentación & Ayuda de C (Terminal) -->
+  <div class="section" data-cat="c">
+    <div class="section-header">
+      <span class="section-title">7. Documentación &amp; Ayuda de C (Terminal)</span>
+      <span class="badge doc">Man / Docs</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Manual de función estándar de C (Sección 3)</div>
+        <div class="item-desc">Headers, prototipos y retorno (requiere manpages-dev)</div>
+      </div>
+      <kbd>man 3 printf</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Manual de llamadas al sistema (Sección 2)</div>
+        <div class="item-desc">Funciones del kernel Linux (open, read, fork, mmap)</div>
+      </div>
+      <kbd>man 2 open</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Referencia de archivo de cabecera (.h)</div>
+        <div class="item-desc">Lista constantes, tipos y funciones del header</div>
+      </div>
+      <kbd>man stdio.h</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Buscar funciones por palabra clave</div>
+        <div class="item-desc">Busca en todas las descripciones de los manuales</div>
+      </div>
+      <kbd>man -k "allocate memory"</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Manual completo GNU libc y GCC</div>
+        <div class="item-desc">Guías navegables (requiere paquete glibc-doc)</div>
+      </div>
+      <kbd>info libc / info gcc</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Ejemplos rápidos de sintaxis (cht.sh)</div>
+        <div class="item-desc">Cheat sheets comunitarios sin instalar nada</div>
+      </div>
+      <kbd>curl cht.sh/c/pointers</kbd>
+    </div>
+  </div>
+
+  <!-- 8. Documentación de C dentro de Emacs -->
+  <div class="section" data-cat="c">
+    <div class="section-header">
+      <span class="section-title">8. Documentación de C dentro de Emacs</span>
+      <span class="badge doc">Emacs Docs</span>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir página man en panel dividido</div>
+        <div class="item-desc">Sugiere la función bajo el cursor; escribe 3 printf</div>
+      </div>
+      <kbd>M-x man</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Navegar dentro del buffer *Man*</div>
+        <div class="item-desc">Espacio/Retroceso paginan; s busca; q cierra y vuelve a tu archivo</div>
+      </div>
+      <kbd>SPC / DEL / s / q</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Saltar a otra referencia (ej. malloc(3))</div>
+        <div class="item-desc">Mueve el cursor sobre una referencia y pulsa Enter</div>
+      </div>
+      <kbd>RET en enlace</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Abrir manuales GNU Info dentro de Emacs</div>
+        <div class="item-desc">Pulsa m y escribe libc o gcc para leer la guía</div>
+      </div>
+      <kbd>C-h i</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Buscar símbolo C en el manual Info</div>
+        <div class="item-desc">Salta directo a la entrada de una función en libc</div>
+      </div>
+      <kbd>C-h S</kbd>
+    </div>
+    <div class="item">
+      <div class="item-info">
+        <div class="item-title">Atajo rápido sugerido (F1 en C)</div>
+        <div class="item-desc">Configurado abajo en .emacs para abrir man al instante</div>
+      </div>
+      <kbd>&lt;f1&gt; (en c-mode)</kbd>
+    </div>
+  </div>
+
+</div>
+
+<div class="config-box" data-cat="config">
+  <div class="config-header">
+    <h3 style="font-size:1.05rem;">~/.bashrc — Alias para Emacs y Visores (WSL2 + Linux)</h3>
+    <button class="copy-btn" onclick="copyCode('bashrc-code', this)">Copiar</button>
+  </div>
+<pre id="bashrc-code">cat &lt;&lt; 'EOF' &gt;&gt; ~/.bashrc
+# Abrir Emacs siempre en modo terminal
+alias emacs='emacs -nw'
+
+# Visor rápido de imágenes (usa feh en Linux/WSLg o explorer.exe en Windows)
+if command -v feh &gt;/dev/null 2&gt;&amp;1; then
+    ver() { feh "$@" &amp; }
+elif grep -qi microsoft /proc/version 2&gt;/dev/null; then
+    alias ver='explorer.exe'
+else
+    alias ver='xdg-open'
+fi
+EOF
+source ~/.bashrc</pre>
+
+  <div class="config-header" style="margin-top:18px;">
+    <h3 style="font-size:1.05rem;">~/.emacs — Colores oscuros, C (4 espacios), sin pantalla inicial y F1 = man</h3>
+    <button class="copy-btn" onclick="copyCode('emacs-code', this)">Copiar</button>
+  </div>
+<pre id="emacs-code">cat &lt;&lt; 'EOF' &gt;&gt; ~/.emacs
+;; --- Interfaz y Colores ---
+(setq frame-background-mode 'dark)
+(setq inhibit-startup-screen t)
+(add-hook 'emacs-startup-hook
+          (lambda () (unless buffer-file-name (dired default-directory))))
+(global-font-lock-mode 1)
+(global-display-line-numbers-mode 1)
+(global-auto-revert-mode 1)
+
+;; --- Edición, C y Ayuda Man ---
+(electric-pair-mode 1)
+(show-paren-mode 1)
+(setq c-default-style "k&amp;r" c-basic-offset 4)
+(setq-default indent-tabs-mode nil)
+(setq Man-notify-method 'aggressive)
+(add-hook 'c-mode-common-hook
+          (lambda () (local-set-key (kbd "&lt;f1&gt;") 'man)))
+
+;; --- Guardar respaldos y auto-saves (#archivo#) en /tmp ---
+(setq backup-directory-alist `((".*" . ,temporary-file-directory)))
+(setq auto-save-file-name-transforms `((".*" ,temporary-file-directory t)))
+EOF</pre>
+</div>
+
+<script>
+  const searchInput = document.getElementById('search');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const sections = document.querySelectorAll('.section, .config-box');
+  let activeCat = 'all';
+
+  function filterItems() {
+    const q = searchInput.value.toLowerCase().trim();
+    sections.forEach(sec => {
+      const catMatch = activeCat === 'all' || sec.dataset.cat === activeCat;
+      if (!catMatch) {
+        sec.classList.add('hidden');
+        return;
+      }
+      const items = sec.querySelectorAll('.item');
+      if (items.length === 0) {
+        sec.classList.toggle('hidden', q !== '' && !sec.textContent.toLowerCase().includes(q));
+        return;
+      }
+      let anyVisible = false;
+      items.forEach(item => {
+        const match = item.textContent.toLowerCase().includes(q);
+        item.classList.toggle('hidden', !match);
+        if (match) anyVisible = true;
+      });
+      sec.classList.toggle('hidden', !anyVisible);
+    });
+  }
+
+  searchInput.addEventListener('input', filterItems);
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      filterItems();
+    });
+  });
+
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '¡Copiado!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+</script>
+</body>
+</html>
