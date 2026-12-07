@@ -21,3 +21,5 @@ aritmética de punteros y procesamiento de nubes de puntos.
 - [ ] Generador de datos sintéticos para tests
 
 > Los datos reales no se versionan.
+## References
+- PCAP Capture File Format — https://datatracker.ietf.org/doc/draft-ietf-opsawg-pcap/
